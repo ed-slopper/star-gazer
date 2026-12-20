@@ -198,7 +198,7 @@
         ${r.language ? `<span><i class="dot" style="background:${color}"></i>${esc(r.language)}</span>` : ""}
         <span title="${r.stargazers_count} stars">${ICON_STAR}${fmtNum(r.stargazers_count)}</span>
         <span title="${r.forks_count} forks">${ICON_FORK}${fmtNum(r.forks_count)}</span>
-        ${r.homepage ? `<a href="${esc(r.homepage)}" target="_blank" rel="noopener">site</a>` : ""}
+        ${r.homepage ? `<a href="${esc(/^https?:\/\//i.test(r.homepage) ? r.homepage : "https://" + r.homepage)}" target="_blank" rel="noopener">site</a>` : ""}
         <span class="when" title="Starred ${esc(starred_at)}">★ ${ago(starred_at)}</span>
       </div>`;
     return el;
