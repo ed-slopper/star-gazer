@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Star Viewer</title>
+  <meta name="description" content="Scroll through every repo a GitHub user has starred.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path fill='%23e3b341' d='M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z'/></svg>">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="brand" href="./">
+        <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 .25a.75.75 0 0 1 .673.418l1.882 3.815 4.21.612a.75.75 0 0 1 .416 1.279l-3.046 2.97.719 4.192a.75.75 0 0 1-1.088.791L8 12.347l-3.766 1.98a.75.75 0 0 1-1.088-.79l.72-4.194L.818 6.374a.75.75 0 0 1 .416-1.28l4.21-.611L7.327.668A.75.75 0 0 1 8 .25Z"/></svg>
+        Star Viewer
+      </a>
+      <form id="userForm" class="user-form" autocomplete="off">
+        <input id="userInput" type="text" placeholder="GitHub username" aria-label="GitHub username" spellcheck="false">
+        <button type="submit">Load</button>
+      </form>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section id="profile" class="profile" hidden></section>
+
+    <section class="controls" id="controls" hidden>
+      <input id="search" type="search" placeholder="Search name, description, topics…" aria-label="Search stars">
+      <select id="lang" aria-label="Filter by language"><option value="">All languages</option></select>
+      <select id="sort" aria-label="Sort">
+        <option value="starred">Recently starred</option>
+        <option value="stars">Most stars</option>
+        <option value="updated">Recently updated</option>
+        <option value="name">Name A–Z</option>
+      </select>
+      <div class="view-toggle" role="group" aria-label="Layout">
+        <button type="button" data-view="grid" class="active" title="Grid">▦</button>
+        <button type="button" data-view="list" title="List">☰</button>
+      </div>
+    </section>
+
+    <p id="status" class="status" role="status"></p>
+    <section id="topics" class="topics" hidden></section>
+    <section id="results" class="grid"></section>
+    <div id="sentinel" aria-hidden="true"></div>
+  </main>
+
+  <footer class="wrap foot">
+    <span id="source"></span>
+    <a href="https://github.com/ed-slopper/star-viewer">source</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
