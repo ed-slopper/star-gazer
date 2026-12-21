@@ -1,6 +1,7 @@
 // Fetches every repo a user has starred and writes data/stars.json.
 // Usage: GITHUB_TOKEN=... node scripts/fetch-stars.mjs <username>
 import { mkdir, writeFile } from "node:fs/promises";
+import { readmeImages } from "../readme-images.js";
 
 const login = process.argv[2] || process.env.STAR_USER;
 if (!login) { console.error("usage: node scripts/fetch-stars.mjs <username>"); process.exit(1); }
@@ -33,6 +34,36 @@ while (url) {
   }
   url = /<([^>]+)>;\s*rel="next"/.exec(res.headers.get("link") || "")?.[1];
 }
+
+// First README image that really loads as an image. null = none found;
+// undefined (left out of the JSON) = lookup failed, so the page tries by itself.
+async function firstImage(fullName) {
+  const res = await fetch(`https://api.github.com/repos/${fullName}/readme`, {
+    headers: { ...headers, Accept: "application/vnd.github+json" },
+  });
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`${res.status} reading README`);
+  const { content, path } = await res.json();
+  const text = Buffer.from(content, "base64").toString("utf8");
+  for (const url of readmeImages(text, fullName, path).slice(0, 6)) {
+    try {
+      // No auth header here: these can be third-party hosts.
+      const img = await fetch(url, { headers: { "User-Agent": "star-viewer" }, signal: AbortSignal.timeout(10000) });
+      await img.body?.cancel();
+      if (img.ok && img.headers.get("content-type")?.startsWith("image/")) return url;
+    } catch { /* dead link: try the next one */ }
+  }
+  return null;
+}
+
+const queue = [...stars];
+await Promise.all(Array.from({ length: 8 }, async () => {
+  for (let s; (s = queue.shift());) {
+    try { s.repo.image = await firstImage(s.repo.full_name); }
+    catch (e) { console.warn(`${s.repo.full_name}: ${e.message}`); }
+  }
+}));
+console.log(`Found README images for ${stars.filter((s) => s.repo.image).length} repos`);
 
 const out = {
   generated_at: new Date().toISOString(),

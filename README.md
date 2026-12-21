@@ -5,6 +5,7 @@ A GitHub Pages site that pulls in every repo you've starred so you can scroll, s
 **Live:** https://ed-slopper.github.io/star-viewer/
 
 - Infinite-scroll grid or list view
+- Shows the first image from each README (badges skipped) above the description
 - Search across names, descriptions and topics (press `/` to focus)
 - Filter by language or topic, sort by starred date, stars, last update or name
 - Filters live in the URL hash, so views are shareable

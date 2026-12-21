@@ -1,3 +1,5 @@
+import { readmeImages } from "./readme-images.js";
+
 (() => {
   "use strict";
 
@@ -201,7 +203,40 @@
         ${r.homepage ? `<a href="${esc(/^https?:\/\//i.test(r.homepage) ? r.homepage : "https://" + r.homepage)}" target="_blank" rel="noopener">site</a>` : ""}
         <span class="when" title="Starred ${esc(starred_at)}">★ ${ago(starred_at)}</span>
       </div>`;
+    addImage(el, r);
     return el;
+  }
+
+  // Snapshot repos already carry `image`; for live ones, read the README here.
+  // raw.githubusercontent.com doesn't count against the API rate limit.
+  function findImages(r) {
+    if (r.image !== undefined) return Promise.resolve(r.image ? [r.image] : []);
+    r.imagesPromise ??= (async () => {
+      for (const path of ["README.md", "readme.md", "Readme.md"]) {
+        const res = await fetch(`https://raw.githubusercontent.com/${r.full_name}/HEAD/${path}`);
+        if (res.ok) return readmeImages(await res.text(), r.full_name, path);
+      }
+      return [];
+    })().catch(() => []);
+    return r.imagesPromise;
+  }
+
+  async function addImage(el, r) {
+    const urls = [...await findImages(r)];
+    if (!urls.length) return;
+    const link = document.createElement("a");
+    link.className = "shot";
+    link.href = r.html_url;
+    link.target = "_blank";
+    link.rel = "noopener";
+    const img = document.createElement("img");
+    img.alt = `${r.name} preview`;
+    img.loading = "lazy";
+    img.referrerPolicy = "no-referrer";
+    img.onerror = () => { urls.length ? (img.src = urls.shift()) : link.remove(); };
+    img.src = urls.shift();
+    link.append(img);
+    el.prepend(link);
   }
 
   // ---------- state in URL ----------
